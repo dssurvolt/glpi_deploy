@@ -1,0 +1,36 @@
+---
+- name: Télécharger et extraire le Plugin Formcreator
+  get_url:
+    url: "{{ formcreator_url }}"
+    dest: "/tmp/formcreator.tar.bz2"
+
+- name: Décompresser Formcreator dans le volume approprié
+  unarchive:
+    src: "/tmp/formcreator.tar.bz2"
+    dest: "{{ project_path }}/docker/data/plugins/" # Ajuster en fonction du mapping final
+    remote_src: yes
+  ignore_errors: yes # Ignoré temporairement si le volume n'est pas encore monté manuellement
+
+- name: Télécharger et extraire le Plugin Behaviors
+  get_url:
+    url: "{{ behaviors_url }}"
+    dest: "/tmp/behaviors.tar.bz2"
+
+- name: Décompresser Behaviors dans le volume approprié
+  unarchive:
+    src: "/tmp/behaviors.tar.bz2"
+    dest: "{{ project_path }}/docker/data/plugins/"
+    remote_src: yes
+  ignore_errors: yes
+
+- name: Créer le script d'initialisation des plugins
+  copy:
+    content: |
+      #!/bin/bash
+      # A exécuter après le démarrage de GLPI pour forcer l'installation des plugins
+      docker exec glpi-app bin/console plugin:install formcreator --username=glpi
+      docker exec glpi-app bin/console plugin:activate formcreator --username=glpi
+      docker exec glpi-app bin/console plugin:install behaviors --username=glpi
+      docker exec glpi-app bin/console plugin:activate behaviors --username=glpi
+    dest: "{{ project_path }}/scripts/init_plugins.sh"
+    mode: '0755'

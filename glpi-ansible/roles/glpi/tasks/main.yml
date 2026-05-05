@@ -1,0 +1,31 @@
+---
+- name: Créer le répertoire du projet docker
+  file:
+    path: "{{ docker_path }}/config/nginx"
+    state: directory
+    mode: '0755'
+    recurse: yes
+
+- name: Déposer le fichier .env à partir du template
+  template:
+    src: env.j2
+    dest: "{{ docker_path }}/.env"
+    mode: '0600'
+
+- name: Déposer le fichier docker-compose.yml
+  copy:
+    src: ../../../docker/docker-compose.yml # Utilisation relative pour l'exemple
+    dest: "{{ docker_path }}/docker-compose.yml"
+    mode: '0644'
+
+- name: Déposer la configuration Nginx
+  copy:
+    src: ../../../docker/config/nginx/glpi.conf
+    dest: "{{ docker_path }}/config/nginx/glpi.conf"
+    mode: '0644'
+
+- name: Déployer la stack GLPI avec Docker Compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ docker_path }}"
+    state: present
+    pull: always

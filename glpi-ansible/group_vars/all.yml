@@ -1,0 +1,14 @@
+---
+# Variables globales pour le déploiement GLPI
+project_path: "/home/{{ ansible_user }}/glpi_deploy"
+docker_path: "{{ project_path }}/docker"
+
+# Versions
+glpi_version: "latest"
+mariadb_version: "10.11"
+
+# Database
+db_root_password: "root_secure_password"
+db_password: "glpi_secure_password"
+db_user: "glpi_user"
+db_name: "glpi_db"

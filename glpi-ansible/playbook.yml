@@ -1,0 +1,9 @@
+---
+- name: Déploiement Complet Environnement GLPI
+  hosts: all
+  become: yes
+  roles:
+    - docker
+    - glpi
+    - backup
+    # - glpi-config (Semaine 2-3)

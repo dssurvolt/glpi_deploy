@@ -1,0 +1,86 @@
+services:
+  glpi-db:
+    image: mariadb:${MARIADB_VERSION}
+    container_name: glpi-db
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - glpi_db_data:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  glpi-app:
+    image: diocad/glpi:${GLPI_VERSION}
+    container_name: glpi-app
+    restart: always
+    environment:
+      GLPI_DB_HOST: ${DB_HOST}
+      GLPI_DB_NAME: ${DB_NAME}
+      GLPI_DB_USER: ${DB_USER}
+      GLPI_DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - glpi_etc:/etc/glpi
+      - glpi_lib:/var/lib/glpi
+      - glpi_log:/var/log/glpi
+      - glpi_files:/var/www/html/files
+    depends_on:
+      glpi-db:
+        condition: service_healthy
+    networks:
+      - backend
+      - frontend
+
+  nginx-proxy:
+    image: nginx:latest
+    container_name: nginx-proxy
+    restart: always
+    ports:
+      - "${HTTP_PORT}:80"
+    volumes:
+      - ./config/nginx/glpi.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - glpi-app
+    networks:
+      - frontend
+
+  glpi-db-backup:
+    image: fradelg/mysql-cron-backup:latest
+    container_name: glpi-db-backup
+    restart: always
+    environment:
+      MYSQL_HOST: ${DB_HOST}
+      MYSQL_USER: root
+      MYSQL_PASS: ${DB_ROOT_PASSWORD}
+      MAX_BACKUPS: 7
+      INIT_BACKUP: 1
+      CRON_TIME: "0 1 * * *" # Chaque jour à 1h du matin
+      GZIP_LEVEL: 9
+    volumes:
+      - ./backups:/backup
+    depends_on:
+      glpi-db:
+        condition: service_healthy
+    networks:
+      - backend
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
+
+volumes:
+  glpi_db_data:
+  glpi_etc:
+  glpi_lib:
+  glpi_log:
+  glpi_files:

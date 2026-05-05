@@ -1,0 +1,12 @@
+---
+formcreator_version: "2.13.9"
+formcreator_url: "https://github.com/pluginsGLPI/formcreator/releases/download/{{ formcreator_version }}/glpi-formcreator-{{ formcreator_version }}.tar.bz2"
+
+behaviors_version: "2.7.3"
+behaviors_url: "https://github.com/pluginsGLPI/behaviors/releases/download/{{ behaviors_version }}/glpi-behaviors-{{ behaviors_version }}.tar.bz2"
+
+pdf_version: "3.0.3"
+pdf_url: "https://github.com/pluginsGLPI/pdf/releases/download/{{ pdf_version }}/glpi-pdf-{{ pdf_version }}.tar.bz2"
+
+datainjection_version: "2.13.3"
+datainjection_url: "https://github.com/pluginsGLPI/datainjection/releases/download/{{ datainjection_version }}/glpi-datainjection-{{ datainjection_version }}.tar.bz2"

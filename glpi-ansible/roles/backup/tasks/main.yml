@@ -1,0 +1,18 @@
+---
+- name: Créer le répertoire des sauvegardes sur l'hôte
+  file:
+    path: "{{ docker_path }}/backups"
+    state: directory
+    mode: '0755'
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+
+- name: Dokumentation de la procédure de restauration
+  copy:
+    content: |
+      # Procédure de Restauration GLPI
+      1. Identifier le fichier backup : `docker/backups/db_backup_YYYYMMDD_HHMMSS.sql.gz`
+      2. Décompresser : `gunzip filename.sql.gz`
+      3. Restaurer : `cat filename.sql | docker exec -i glpi-db mariadb -u root -p${DB_ROOT_PASSWORD} ${DB_NAME}`
+    dest: "{{ project_path }}/Restoration_Procedure.md"
+    mode: '0644'
